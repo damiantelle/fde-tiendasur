@@ -8,7 +8,7 @@ Motor LLM de TiendaSur (FDE, Pre-Entrega 2). Recibe una consulta de devolución,
     requirements.txt
     .env.example            # nombres de variables, sin valores
     .gitignore              # incluye .env
-    prompts/sistema_v1.md   # prompt de sistema (plantilla separada del código)
+    prompts/sistema_clasificacion.txt # prompt de sistema (plantilla separada del código)
     src/motor.py            # contrato Pydantic, llamada al modelo, medición y errores
 
 ## Cómo correrlo (Python 3.10 o superior)

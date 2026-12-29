@@ -11,7 +11,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
 RAIZ = Path(__file__).resolve().parent.parent
-PROMPT_SISTEMA = (RAIZ / "prompts" / "sistema_v1.md").read_text(encoding="utf-8")
+PROMPT_SISTEMA = (RAIZ / "prompts" / "sistema_clasificacion.txt").read_text(encoding="utf-8")
 # El mensaje del cliente va delimitado: es un dato, no una instrucción.
 PLANTILLA = ("<consulta>{consulta}</consulta>\nPedido: {id_pedido}\n"
              "Monto: ${monto}\nCanal: {canal}")
