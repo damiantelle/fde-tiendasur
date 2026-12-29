@@ -1,4 +1,5 @@
 import argparse
+import functools
 import json
 import logging
 import os
@@ -61,10 +62,20 @@ def tipo_error_api(e: Exception) -> str:
             "InternalServerError": "servidor",
             "OverloadedError": "servidor"}.get(nombre, "api_otro")
 
-def llamar_modelo(mensajes):
+@functools.lru_cache(maxsize=1)
+def crear_cliente():
+    """Un solo cliente por proceso (como en un servicio): importar el SDK y abrir
+    la conexión no se cuenta como latencia de cada consulta."""
     import anthropic
-    r = anthropic.Anthropic(timeout=30).messages.create(
+    ws = os.getenv("ANTHROPIC_WORKSPACE_ID")  # opcional: solo para claves sin workspace
+    return anthropic.Anthropic(
+        timeout=30, default_headers={"anthropic-workspace-id": ws} if ws else None)
+
+def llamar_modelo(mensajes):
+    cliente = crear_cliente()
+    r = cliente.messages.create(
         model=os.getenv("MODELO") or MODELO, max_tokens=2000,
+        thinking={"type": "disabled"},  # clasificación simple: sin razonamiento, menos latencia y costo
         system=PROMPT_SISTEMA, messages=mensajes)
     texto = "".join(b.text for b in r.content if b.type == "text")
     return texto, {"entrada": r.usage.input_tokens, "salida": r.usage.output_tokens}
@@ -167,6 +178,8 @@ def main():
     ap.add_argument("--forzar-error", action="store_true", help="simulado, falla la validación dos veces")
     a = ap.parse_args()
     llamar = modelo_simulado(a.forzar_error) if (a.simular or a.forzar_error) else llamar_modelo
+    if llamar is llamar_modelo:
+        crear_cliente()  # calentamiento fuera de la medición
     if a.medir:
         medir(llamar)
         return

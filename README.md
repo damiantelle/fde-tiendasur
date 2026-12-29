@@ -19,7 +19,7 @@ Motor LLM de TiendaSur (FDE, Pre-Entrega 2). Recibe una consulta de devolución,
     source .venv/bin/activate        # Windows: .venv\Scripts\activate
     pip install -r requirements.txt
     cp .env.example .env             # Windows: copy .env.example .env
-    # completar ANTHROPIC_API_KEY en .env (MODELO es opcional)
+    # completar ANTHROPIC_API_KEY en .env (ANTHROPIC_WORKSPACE_ID y MODELO son opcionales)
 
     python src/motor.py              # una consulta real (la de ejemplo)
     python src/motor.py --consulta "Quiero cambiar mi pedido" --pedido A-1050 --monto 120000 --canal mail
