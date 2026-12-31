@@ -1,0 +1,9 @@
+{
+  "politica_devoluciones.pdf": ["agente", "supervisor"],
+  "plantillas_respuesta.md": ["agente", "supervisor"],
+  "catalogo_productos.md": ["agente", "supervisor"],
+  "guia_envios_y_estados.md": ["agente", "supervisor"],
+  "historial_reclamos.md": ["supervisor"],
+  "datos_reintegro.md": ["supervisor"],
+  "procedimiento_aprobacion.md": ["supervisor"]
+}

@@ -8,7 +8,7 @@ import time
 from enum import Enum
 from pathlib import Path
 
-from pydantic import BaseModel, Field, ValidationError, model_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 
 RAIZ = Path(__file__).resolve().parent.parent
 PROMPT_SISTEMA = (RAIZ / "prompts" / "sistema_clasificacion.txt").read_text(encoding="utf-8")
@@ -18,6 +18,9 @@ PLANTILLA = ("<consulta>{consulta}</consulta>\nPedido: {id_pedido}\n"
 MODELO = "claude-haiku-5-5"
 PRECIO_ENTRADA, PRECIO_SALIDA = 0.10, 0.50  # USD por 1M tokens (prompts de hasta 100K)
 LIMITE_SUPERVISOR = 150_000
+# Usuarios del sistema y su rol (PE1: el agente ve el pedido; el supervisor, además, reclamos y reintegros).
+# Simula el inicio de sesión: el rol sale de esta tabla, nunca del texto de la consulta ni del modelo.
+USUARIOS = {"lucia": "agente", "tomas": "supervisor"}
 META_LATENCIA_MS = 3000   # PE1, historia 1: respuesta en 3 s o menos
 META_POLITICA_OK = 98     # PE1, KPI técnico: % de respuestas con la política correcta
 log = logging.getLogger("motor")
@@ -37,6 +40,14 @@ class Entrada(BaseModel):
     id_pedido: str = Field(pattern=r"^A-\d{4}$")
     monto: float = Field(ge=0)
     canal: Canal
+    usuario: str = "lucia"
+
+    @field_validator("usuario")
+    @classmethod
+    def usuario_conocido(cls, v):
+        if v not in USUARIOS:
+            raise ValueError(f"usuario desconocido; permitidos: {sorted(USUARIOS)}")
+        return v
 
 class Salida(BaseModel):
     categoria: Categoria
@@ -71,12 +82,12 @@ def crear_cliente():
     return anthropic.Anthropic(
         timeout=30, default_headers={"anthropic-workspace-id": ws} if ws else None)
 
-def llamar_modelo(mensajes):
+def llamar_modelo(mensajes, sistema=None):
     cliente = crear_cliente()
     r = cliente.messages.create(
         model=os.getenv("MODELO") or MODELO, max_tokens=2000,
         thinking={"type": "disabled"},  # clasificación simple: sin razonamiento, menos latencia y costo
-        system=PROMPT_SISTEMA, messages=mensajes)
+        system=sistema or PROMPT_SISTEMA, messages=mensajes)
     texto = "".join(b.text for b in r.content if b.type == "text")
     return texto, {"entrada": r.usage.input_tokens, "salida": r.usage.output_tokens}
 
@@ -93,9 +104,13 @@ def modelo_simulado(forzar_error=False):
         return texto, {"entrada": 0, "salida": 0}
     return llamar
 
-def motor(entrada: Entrada, llamar=llamar_modelo) -> dict:
+def motor(entrada: Entrada, llamar=llamar_modelo, salida_cls=Salida,
+          contenido=None, contexto=None) -> dict:
+    """Llama al modelo, valida contra salida_cls, reintenta una vez y mide.
+    `contenido` reemplaza al mensaje armado con PLANTILLA (lo usa el RAG) y
+    `contexto` se pasa al validador de Pydantic."""
     inicio = time.perf_counter()  # la latencia incluye el reintento, si lo hubo
-    mensajes = [{"role": "user", "content": PLANTILLA.format(
+    mensajes = [{"role": "user", "content": contenido or PLANTILLA.format(
         **entrada.model_dump(mode="json"))}]
     tokens = {"entrada": 0, "salida": 0}
 
@@ -116,7 +131,7 @@ def motor(entrada: Entrada, llamar=llamar_modelo) -> dict:
             tokens[k] += uso[k]
         try:
             limpio = texto.strip().removeprefix("```json").strip("`").strip()
-            salida = Salida.model_validate_json(limpio)
+            salida = salida_cls.model_validate_json(limpio, context=contexto)
         except ValidationError as e:
             errores = [{"campo": ".".join(map(str, x["loc"])) or "(json completo)",
                         "problema": x["msg"]} for x in e.errors()]
@@ -173,6 +188,7 @@ def main():
     ap.add_argument("--pedido", default=CASOS[0][1])
     ap.add_argument("--monto", type=float, default=CASOS[0][2])
     ap.add_argument("--canal", default=CASOS[0][3])
+    ap.add_argument("--usuario", default="lucia")
     ap.add_argument("--medir", action="store_true", help="tabla de 5 consultas y promedios")
     ap.add_argument("--simular", action="store_true", help="respuesta simulada, sin API key")
     ap.add_argument("--forzar-error", action="store_true", help="simulado, falla la validación dos veces")
@@ -184,7 +200,7 @@ def main():
         medir(llamar)
         return
     try:
-        entrada = Entrada(consulta=a.consulta, id_pedido=a.pedido, monto=a.monto, canal=a.canal)
+        entrada = Entrada(consulta=a.consulta, id_pedido=a.pedido, monto=a.monto, canal=a.canal, usuario=a.usuario)
     except ValidationError as e:
         errores = [{"campo": ".".join(map(str, x["loc"])), "problema": x["msg"]} for x in e.errors()]
         print(json.dumps({"ok": False, "error": {"tipo": "entrada", "detalle": errores}},

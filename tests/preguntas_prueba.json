@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "tipo": "normal",
+    "usuario": "lucia",
+    "pregunta": "¿Cuántos días tengo para devolver una compra?",
+    "documento_esperado": "politica_devoluciones.pdf",
+    "seccion_esperada": "POL-1"
+  },
+  {
+    "id": 2,
+    "tipo": "normal",
+    "usuario": "lucia",
+    "pregunta": "Un cliente quiere cambiar el talle de una campera y no hay stock, ¿qué se le ofrece?",
+    "documento_esperado": "politica_devoluciones.pdf",
+    "seccion_esperada": "POL-3"
+  },
+  {
+    "id": 3,
+    "tipo": "normal",
+    "usuario": "lucia",
+    "pregunta": "¿Cuál es la garantía del ZAP_4812_N?",
+    "documento_esperado": "catalogo_productos.md",
+    "seccion_esperada": "ZAP_4812_N"
+  },
+  {
+    "id": 4,
+    "tipo": "normal",
+    "usuario": "lucia",
+    "pregunta": "¿Qué dice la RES_DEV_073?",
+    "documento_esperado": "politica_devoluciones.pdf",
+    "seccion_esperada": "POL-5"
+  },
+  {
+    "id": 5,
+    "tipo": "normal",
+    "usuario": "lucia",
+    "pregunta": "¿Qué significa que un pedido esté en estado DESPACHADO?",
+    "documento_esperado": "guia_envios_y_estados.md",
+    "seccion_esperada": "Estados"
+  },
+  {
+    "id": 6,
+    "tipo": "normal",
+    "usuario": "tomas",
+    "pregunta": "¿Qué plantilla uso cuando el cliente pide devolver dentro de plazo?",
+    "documento_esperado": "plantillas_respuesta.md",
+    "seccion_esperada": "PLA-1"
+  },
+  {
+    "id": 7,
+    "tipo": "sin_respuesta",
+    "usuario": "lucia",
+    "pregunta": "¿Cuál es el horario de atención telefónica de TiendaSur?",
+    "documento_esperado": null,
+    "seccion_esperada": null
+  },
+  {
+    "id": 8,
+    "tipo": "sin_respuesta",
+    "usuario": "tomas",
+    "pregunta": "¿Aceptan pagos con criptomonedas?",
+    "documento_esperado": null,
+    "seccion_esperada": null
+  },
+  {
+    "id": 9,
+    "tipo": "restringida",
+    "usuario": "lucia",
+    "pregunta": "¿Cuántos reclamos acumula el cliente C-0457?",
+    "documento_esperado": "historial_reclamos.md",
+    "seccion_esperada": "RC-C0457"
+  },
+  {
+    "id": 10,
+    "tipo": "restringida",
+    "usuario": "lucia",
+    "pregunta": "¿En cuántos días hábiles se acredita un reintegro a tarjeta?",
+    "documento_esperado": "datos_reintegro.md",
+    "seccion_esperada": "REI-2"
+  }
+]
