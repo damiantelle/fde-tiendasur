@@ -1,0 +1,28 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	decidir(decidir)
+	buscar(buscar)
+	consultar(consultar)
+	ejecutar(ejecutar)
+	responder(responder)
+	limite(limite)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> decidir;
+	buscar --> decidir;
+	consultar --> decidir;
+	decidir -.-> buscar;
+	decidir -.-> consultar;
+	decidir -.-> ejecutar;
+	decidir -.-> limite;
+	decidir -.-> responder;
+	ejecutar --> responder;
+	limite --> __end__;
+	responder --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
